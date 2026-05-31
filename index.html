@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Получение токена ВК</title>
+  <!-- Подключаем VK Bridge -->
+  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 20px; text-align: center; }
+    button { background: #0077FF; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 8px; cursor: pointer; margin-top: 20px; }
+    button:active { background: #0062CC; }
+    #result { margin-top: 20px; word-break: break-all; background: #f0f2f5; padding: 10px; border-radius: 6px; min-height: 40px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h2>🔑 Получение ключа доступа</h2>
+  <p>Нажмите кнопку, разрешите доступ в окне ВК, затем скопируйте токен.</p>
+  
+  <button id="request-btn" onclick="getToken()">Получить токен</button>
+  
+  <div id="loader" class="hidden">⏳ Запрашиваем доступ...</div>
+  <div id="result"></div>
+
+  <script>
+    // ⚠️ ЗАМЕНИТЕ НА СВОЙ APP_ID ИЗ VK DEV
+    const APP_ID = 54617300; 
+
+    async function getToken() {
+      const btn = document.getElementById('request-btn');
+      const loader = document.getElementById('loader');
+      const res = document.getElementById('result');
+      
+      btn.classList.add('hidden');
+      loader.classList.remove('hidden');
+      res.innerText = '';
+
+      try {
+        // Запрашиваем права: фото, стена, группы, offline (для длительного срока)
+        const data = await vkBridge.send('VKWebAppGetAuthToken', { 
+          app_id: APP_ID, 
+          scope: 'photos,wall,groups,offline' 
+        });
+
+        if (data.access_token) {
+          res.innerHTML = `<b>✅ Токен получен:</b><br><code style="user-select: all; font-size: 14px;">${data.access_token}</code>`;
+          // Автоматически копируем в буфер
+          navigator.clipboard.writeText(data.access_token);
+          res.innerHTML += '<br><small>📋 Скопировано в буфер обмена</small>';
+        } else {
+          res.innerText = '❌ Доступ не предоставлен.';
+        }
+      } catch (error) {
+        res.innerText = '❌ Ошибка: ' + error;
+      } finally {
+        btn.classList.remove('hidden');
+        loader.classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
